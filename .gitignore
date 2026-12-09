@@ -1,0 +1,33 @@
+# Dados gerados em tempo de execução (não publique)
+settings.ini
+chatbot.sqlite3
+chatbot.sqlite3-*
+chatbot.log
+*.log
+attachments/
+
+# Modelos de fala: baixe com tools/download_models.py
+# O README dentro de models/ é mantido no repositório.
+models/*
+!models/README.md
+models.rar
+models.zip
+
+# Build do executável
+_rebuild/
+dist/
+build/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

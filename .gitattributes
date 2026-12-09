@@ -1,0 +1,15 @@
+* text=auto
+
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.bat text eol=crlf
+*.ini text eol=crlf
+
+*.gguf binary
+*.safetensors binary
+*.rar binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary

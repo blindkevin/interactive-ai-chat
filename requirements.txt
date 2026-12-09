@@ -1,0 +1,7 @@
+# Dependências de execução do Interactive AI Chat
+# Python recomendado: 3.13 (64 bits)
+
+numpy==2.5.5
+ptts==0.6.0
+sounddevice==0.5.6
+wxPython==4.3.2
