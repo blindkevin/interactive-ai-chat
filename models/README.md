@@ -39,9 +39,6 @@ Para conferir depois: `python tools\download_models.py --check`.
 - Vozes: https://huggingface.co/gradium/phonon-voices
   - Baixe os arquivos de `voices/` e o `voices.jsonl`. O script acima já faz
     o download e renomeia cada arquivo para o nome da voz exibido no app.
-- Alternativa: se houver uma Release do projeto com o arquivo `models.rar`,
-  baixe em `https://github.com/<SEU-USUARIO>/interactive-ai-chat/releases/latest`
-  e extraia de forma que a pasta final seja `models\phonon-40m-multilingual-q8`.
 
 O arquivo `model.q8.gguf` deve ter SHA-256:
 

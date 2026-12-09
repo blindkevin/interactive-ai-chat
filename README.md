@@ -44,7 +44,7 @@ offline com o modelo **Phonon 40m multilingual**.
 ## Instalação a partir do código
 
 ```powershell
-git clone https://github.com/<SEU-USUARIO>/interactive-ai-chat.git
+git clone https://github.com/blindkevin/interactive-ai-chat.git
 cd interactive-ai-chat
 
 py -3.13 -m venv .venv
@@ -103,12 +103,6 @@ o banco de conversas. O modelo é baixado separadamente:
   https://huggingface.co/ldenoue/phonon-40m-multilingual
 - **Link oficial das vozes:**
   https://huggingface.co/gradium/phonon-voices
-
-- **Arquivo pronto (opcional):** se o mantenedor publicar `models.rar` nas
-  Releases do projeto, baixe em
-  `https://github.com/<SEU-USUARIO>/interactive-ai-chat/releases/latest` e
-  extraia de forma que a pasta final seja
-  `models\phonon-40m-multilingual-q8`.
 
 > O repositório oficial do modelo é *gated*: exige login e aceite da licença.
 > Para o download automático funcionar sem conta, o script usa o espelho
@@ -339,10 +333,11 @@ Antes de publicar, confirme que o Git **não** está rastreando:
 - `chatbot.sqlite3` e arquivos `-wal`/`-shm`
 - `attachments/`
 - `chatbot.log`
-- `_rebuild/`, `__pycache__/`, venvs e `models.rar`
+- `_rebuild/`, `__pycache__/` e venvs
 
-O `.gitignore` já cobre esses itens. Se quiser oferecer o pacote pronto,
-anexe `models.rar` a uma Release do GitHub em vez de commitá-lo.
+O `.gitignore` já cobre esses itens. Para distribuir o programa, compacte
+`_rebuild\main.dist` e anexe o zip a uma Release do GitHub em vez de commitar
+o build.
 
 ### Publicar no GitHub (quando for a hora)
 
@@ -350,15 +345,13 @@ Nada é publicado automaticamente. Para criar o remoto e enviar:
 
 ```powershell
 # crie um repositório vazio no GitHub chamado interactive-ai-chat (sem README)
-git remote add origin https://github.com/<SEU-USUARIO>/interactive-ai-chat.git
+git remote add origin https://github.com/blindkevin/interactive-ai-chat.git
 git branch -M main
 git push -u origin main
 ```
 
 Depois:
 
-1. Substitua `<SEU-USUARIO>` nos links deste README pelo seu usuário.
-2. Crie uma Release (por exemplo `v1.0.0`) e anexe `models.rar` como asset.
-3. O link `.../releases/latest` passa a funcionar para o download do pacote.
-4. Opcional: publique um zip de `_rebuild\main.dist` como asset da Release,
+1. Crie uma Release (por exemplo `v1.0.0`) descrevendo a versão.
+2. Opcional: anexe um zip de `_rebuild\main.dist` como asset da Release,
    sem commitar o build.
