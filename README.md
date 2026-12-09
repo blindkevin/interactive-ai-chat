@@ -261,8 +261,19 @@ attachments\      preservado de builds anteriores
 
 O script move o modelo para o lado do `main.exe`, inclui as DLLs nativas do
 `ptts`/PortAudio e preserva configurações, conversas e anexos ao reconstruir.
-A pasta `_rebuild\` é ignorada pelo Git. Para distribuir, compacte
-`_rebuild\main.dist` ou publique um instalador/zip; não commite o build.
+A pasta `_rebuild\` é ignorada pelo Git.
+
+### Pacote para distribuir (sem dados pessoais)
+
+```powershell
+build_exe.bat release
+```
+
+Esse modo gera `_rebuild\release\main.dist` e o zip
+`_rebuild\release\InteractiveAIChat-win64.zip`. Ele **não** copia
+`settings.ini`, `chatbot.sqlite3`, `attachments\` nem `chatbot.log`, e inclui
+o modelo de fala, `LICENSE` e `THIRD_PARTY_NOTICES.md`. Use esse zip em
+Releases; nunca compacte o `main.dist` normal, que contém suas conversas.
 
 ## Solução de problemas
 
@@ -313,8 +324,9 @@ paths.py             dados persistentes no código e no executável
 text_utils.py        filtro de raciocínio <think>
 debuglog.py          log de diagnóstico
 models\              modelo de fala (ignorado pelo Git)
-tools\               downloader do modelo (`download_models.py` e `.bat`)
-build_exe.bat        build PyInstaller
+tools\               downloader do modelo e empacotamento do release
+.github\workflows\   build e Release automáticos no GitHub Actions
+build_exe.bat        build PyInstaller (local e release)
 start_chatbot.bat    inicialização pela venv
 ```
 
@@ -335,9 +347,10 @@ Antes de publicar, confirme que o Git **não** está rastreando:
 - `chatbot.log`
 - `_rebuild/`, `__pycache__/` e venvs
 
-O `.gitignore` já cobre esses itens. Para distribuir o programa, compacte
-`_rebuild\main.dist` e anexe o zip a uma Release do GitHub em vez de commitar
-o build.
+O `.gitignore` já cobre esses itens. Para distribuir o programa, rode
+`build_exe.bat release` (que remove dados pessoais) e anexe
+`_rebuild\release\InteractiveAIChat-win64.zip` a uma Release, sem commitar o
+build.
 
 ### Publicar no GitHub (quando for a hora)
 
@@ -352,6 +365,18 @@ git push -u origin main
 
 Depois:
 
-1. Crie uma Release (por exemplo `v1.0.0`) descrevendo a versão.
-2. Opcional: anexe um zip de `_rebuild\main.dist` como asset da Release,
-   sem commitar o build.
+1. Crie e envie uma tag: `git tag v1.0.0` e `git push origin v1.0.0`.
+2. O workflow `.github/workflows/release.yml` roda sozinho no GitHub Actions:
+   instala as dependências, baixa o modelo, roda `build_exe.bat release` e
+   cria a Release com o asset `InteractiveAIChat-win64.zip`.
+3. Se o token do Actions não tiver permissão de escrita, ajuste em
+   **Settings → Actions → General → Workflow permissions** para
+   **Read and write permissions**.
+4. Para publicar sem criar tag nova, use **Actions → Release → Run workflow**
+   e informe a tag.
+
+O asset fica em
+`https://github.com/blindkevin/interactive-ai-chat/releases/tag/v1.0.0`
+(e `.../releases/latest` aponta para a versão mais recente). O zip inclui o
+modelo Phonon, então vale lembrar a licença CC BY-NC 4.0 (uso não comercial)
+nas notas da Release.
