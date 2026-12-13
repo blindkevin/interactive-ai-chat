@@ -1,7 +1,7 @@
 # Interactive AI Chat
 
 Chat desktop para Windows que conversa com **modelos de linguagem executados
-localmente** no xollama (API compatível com Ollama, porta `11434`). As
+localmente** no xollama ou no Ollama (mesma API, porta `11434`). As
 conversas, a memória, as configurações e a voz ficam no seu computador: não há
 conta, chave de API, telemetria nem envio de mensagens para a nuvem.
 
@@ -31,9 +31,9 @@ offline com o modelo **Phonon 40m multilingual**.
 - Windows 10 ou 11, 64 bits.
 - Python **3.13** (recomendado) ou 3.11+ com wheel disponível para as
   dependências. O projeto foi testado com Python 3.13.14.
-- xollama instalado e em execução em `http://127.0.0.1:11434`.
-- Pelo menos um modelo de chat baixado no xollama. O modelo de linguagem não
-  vem com este projeto; use a interface ou a CLI do xollama para baixá-lo.
+- xollama **ou** Ollama instalado e em execução em `http://127.0.0.1:11434`.
+- Pelo menos um modelo de chat baixado no servidor. O modelo de linguagem não
+  vem com este projeto; use a interface ou a CLI do xollama/Ollama para baixá-lo.
 - Para a fala offline: processador com **AVX2, FMA e F16C** (requisito da wheel
   do `ptts` no Windows). A síntese roda na CPU.
 - Espaço em disco: cerca de 100 MB para o modelo de fala e as vozes, além do
@@ -129,7 +129,7 @@ O `model.q8.gguf` tem 74.553.568 bytes e SHA-256:
 
 ## Primeiro uso
 
-1. Abra o xollama e deixe o servidor em `127.0.0.1:11434`.
+1. Abra o xollama (ou o Ollama) e deixe o servidor em `127.0.0.1:11434`.
 2. Abra o Interactive AI Chat e vá à aba **Settings**.
 3. Clique em **Refresh models** (`Alt+R`) e escolha um modelo de chat.
 4. Clique em **Test connection** (`Alt+T`).
@@ -149,7 +149,7 @@ Os rótulos da interface estão em inglês; a tabela explica cada um.
 
 | Opção na interface | O que faz |
 |---|---|
-| **Host** / **Port (Ollama default: 11434)** | Endereço do xollama. O padrão é `127.0.0.1:11434`. |
+| **Host** / **Port (Ollama default: 11434)** | Endereço do servidor (xollama ou Ollama). O padrão é `127.0.0.1:11434`. |
 | **Model** | Modelo de chat que escreve as respostas. |
 | **Temperature** | `0` = previsível; `2` = criativo/aleatório. |
 | **Max tokens (num_predict)** | Limite de tamanho da resposta. |
@@ -227,7 +227,7 @@ chatbot.log           diagnóstico de inicialização/erro (sem texto das mensag
 ```
 
 - Nada disso é enviado para a internet. O app só fala com o host/porta
-  configurado do xollama.
+  configurado do servidor (xollama ou Ollama).
 - A fala é local: `ptts` + Phonon não usam rede nem ffmpeg.
 - Para backup, feche o app e copie `settings.ini`, `chatbot.sqlite3` (e os
   arquivos `-wal`/`-shm`, se existirem) e `attachments\`.
@@ -278,7 +278,7 @@ Releases; nunca compacte o `main.dist` normal, que contém suas conversas.
 ## Solução de problemas
 
 **“Could not connect to ...”**
-- Confirme que o xollama está aberto e escutando em `127.0.0.1:11434`.
+- Confirme que o xollama (ou o Ollama) está aberto e escutando em `127.0.0.1:11434`.
 - Use **Test connection** em Settings.
 - Se o servidor usa outra porta, ajuste **Port (Ollama default: 11434)**.
 
@@ -300,8 +300,8 @@ Releases; nunca compacte o `main.dist` normal, que contém suas conversas.
 **Imagem não anexa**
 - O modelo selecionado precisa reportar `vision`. Atualize os modelos e veja
   **Model capabilities**.
-- Alguns projetores de imagem não são suportados pelo motor do xollama; nesse
-  caso, escolha outro modelo ou atualize o xollama.
+- Alguns projetores de imagem não são suportados pelo motor do servidor; nesse
+  caso, escolha outro modelo ou atualize o xollama/Ollama.
 
 **Lista de vozes vazia ou com menos vozes**
 - Verifique `voices\*.safetensors` e `voices\voices.json`.

@@ -1383,7 +1383,7 @@ class ChatPanel(wx.Panel):
             if "failed to load clip model" in lowered or "unknown projector type" in lowered:
                 hint = (
                     "The selected chat model's media projector is unsupported by this "
-                    "xollama engine. Choose another model or update xollama."
+                    "server. Choose another model or update Ollama/xollama."
                 )
                 self.set_status(f"Error: {hint} {error}"[:300], error=True)
             elif "timed out" in lowered:

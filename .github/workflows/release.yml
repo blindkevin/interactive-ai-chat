@@ -59,7 +59,7 @@ jobs:
           gh release view $env:TAG --json tagName *> $null
           if ($LASTEXITCODE -ne 0) {
             $title = "Interactive AI Chat $env:TAG"
-            $notes = "Build gerado automaticamente pelo GitHub Actions. Inclui o modelo de fala Phonon 40m multilingual (CC BY-NC 4.0, Gradium) e as vozes (Apache 2.0): uso nao comercial. Requer o xollama em 127.0.0.1:11434 e um modelo de chat instalado."
+            $notes = "Build gerado automaticamente pelo GitHub Actions. Inclui o modelo de fala Phonon 40m multilingual (CC BY-NC 4.0, Gradium) e as vozes (Apache 2.0): uso nao comercial. Requer o xollama ou o Ollama em 127.0.0.1:11434 e um modelo de chat instalado."
             if ($env:EVENT -eq "push") {
               gh release create $env:TAG --title $title --notes $notes
             } else {

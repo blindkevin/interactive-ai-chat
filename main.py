@@ -74,7 +74,7 @@ class SettingsPanel(wx.ScrolledWindow):
         self._sample_model = ""
 
         root = wx.BoxSizer(wx.VERTICAL)
-        header = wx.StaticText(self, label="xollama connection & generation settings")
+        header = wx.StaticText(self, label="Ollama/xollama connection & generation settings")
         header.SetFont(wx.Font(12, wx.FONTFAMILY_DEFAULT, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_BOLD))
         a11y.label(header, "Connection and generation settings", role=wx.ROLE_SYSTEM_STATICTEXT)
         root.Add(header, 0, wx.ALL, 12)
@@ -148,7 +148,7 @@ class SettingsPanel(wx.ScrolledWindow):
         a11y.label(
             self.capabilities_label,
             "Model capabilities",
-            "Detected from xollama or the hidden xollama show command. "
+            "Detected from the server or the hidden ollama/xollama show command. "
             "Image controls are enabled only for models that support vision. "
             "Speech voices are informational; messages are spoken with the bundled "
             "offline Phonon voice.",
@@ -251,7 +251,7 @@ class SettingsPanel(wx.ScrolledWindow):
         self._sample_status = wx.StaticText(self, label=sampling.support_summary(None))
         a11y.label(
             self._sample_status, "Sampling option support",
-            "Which sampler options the running xollama reports for the selected model. "
+            "Which sampler options the running server reports for the selected model. "
             "Unsupported options are not sent.",
             role=wx.ROLE_SYSTEM_STATICTEXT,
         )
@@ -626,7 +626,7 @@ class SettingsPanel(wx.ScrolledWindow):
             names.append("speech")
         found = ", ".join(names) if names else "none detected"
         summary = f"{value.model}: {found}"
-        if value.source == "xollama show":
+        if value.source.endswith(" show"):
             # The HTTP API did not answer; the CLI still knows the model, but
             # chat needs the configured server to be reachable.
             host = (self.host.GetValue() or "127.0.0.1").strip()
@@ -694,7 +694,7 @@ class SettingsPanel(wx.ScrolledWindow):
             f"source={value.source!r} vision={value.vision} "
             f"speech={value.speech} voices={len(value.voices)}"
         )
-        if value.source == "xollama show":
+        if value.source.endswith(" show"):
             debuglog.write(
                 f"capabilities warning gen={generation}: HTTP API at {host}:{port} "
                 f"did not answer; using local CLI. Check Settings > Port."
@@ -737,7 +737,7 @@ class SettingsPanel(wx.ScrolledWindow):
         return any(check.GetValue() for check in self._sample_checks.values())
 
     def _detect_sampling(self) -> None:
-        """Ask xollama which sampler names the selected model accepts."""
+        """Ask the server which sampler names the selected model accepts."""
         host = (self.host.GetValue() or "127.0.0.1").strip()
         port = self.port.GetValue() or 11434
         model = (self.model.GetValue() or "").strip()
@@ -863,7 +863,7 @@ class SettingsPanel(wx.ScrolledWindow):
         except Exception as exc:  # noqa: BLE001
             self.set_status(f"Could not list models: {exc}")
             if not silent:
-                wx.MessageBox(str(exc), "xollama connection error", wx.OK | wx.ICON_ERROR)
+                wx.MessageBox(str(exc), "Connection error", wx.OK | wx.ICON_ERROR)
             return
         finally:
             wx.EndBusyCursor()
@@ -904,7 +904,7 @@ class SettingsPanel(wx.ScrolledWindow):
         finally:
             wx.EndBusyCursor()
         self._detect_sampling()
-        self.set_status(f"Connected to xollama {version} at {client.base_url}")
+        self.set_status(f"Connected to {client.base_url} (version {version})")
         wx.MessageBox(
             f"Connected successfully.\n\n"
             f"Server: {client.base_url}\n"
@@ -1225,7 +1225,7 @@ class MainFrame(wx.Frame):
         self.settings_tab.SetName("Settings tab")
 
         self.CreateStatusBar()
-        self.SetStatusText("Ready. Set up xollama in Settings if needed.")
+        self.SetStatusText("Ready. Set up Ollama/xollama in Settings if needed.")
         self.Bind(wx.EVT_CLOSE, self.on_close)
         self.preload_chat_model()
 
@@ -1291,7 +1291,7 @@ class MainFrame(wx.Frame):
     def preload_chat_model(self) -> None:
         """Load the chat model in the background so the first reply is not delayed.
 
-        The request carries the same ``num_ctx`` the chat will send. xollama
+        The request carries the same ``num_ctx`` the chat will send. Ollama/xollama
         unloads and reloads a model whose load-time options differ, and a 9B
         model at a large context can take minutes to reload, so warming it with
         a mismatched context is worse than not warming it at all.

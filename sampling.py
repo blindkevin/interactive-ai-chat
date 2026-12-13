@@ -1,8 +1,8 @@
-"""Sampling parameters that the Settings tab may send to xollama.
+"""Sampling parameters that the Settings tab may send to the server.
 
 Only the six sampler names below are ever put in a chat payload. Values are
 coerced and clamped to safe ranges so a hand-edited ``settings.ini`` cannot
-send a wrong type or an impossible value to the model. A running xollama is
+send a wrong type or an impossible value to the model. A running server is
 also asked, once per model, whether it recognises each name; unsupported names
 are simply left out.
 """
@@ -186,7 +186,7 @@ def probe_support(
 ) -> frozenset[str] | None:
     """Ask the server which sampler names it recognises for ``model``.
 
-    xollama validates option types but silently ignores unknown names. Sending
+    Ollama/xollama validates option types but silently ignores unknown names. Sending
     a deliberately wrong type therefore tells the two cases apart: a known name
     answers with ``option "name" must be of type ...``, an unknown name is
     ignored. The result is cached; None means the server could not be asked.
@@ -234,7 +234,7 @@ def support_summary(supported: Iterable[str] | None) -> str:
     if not names:
         return "Sampling options: none recognised; overrides are not sent."
     if len(names) == len(PARAMETERS):
-        return "Sampling options: all six recognised by xollama."
+        return "Sampling options: all six recognised by the server."
     return "Sampling options supported: " + ", ".join(names) + "."
 
 

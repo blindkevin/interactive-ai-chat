@@ -58,11 +58,11 @@ class OllamaClient:
             body = exc.read().decode("utf-8", errors="replace")[:300]
             raise OllamaError(f"HTTP {exc.code}: {body}") from exc
         except error.URLError as exc:
-            raise OllamaError(f"Cannot reach xollama at {self.base_url} ({exc.reason})") from exc
+            raise OllamaError(f"Cannot reach the server at {self.base_url} ({exc.reason})") from exc
         except TimeoutError as exc:
             raise OllamaError(f"Timed out contacting {self.base_url}") from exc
         except json.JSONDecodeError as exc:
-            raise OllamaError(f"Invalid JSON from xollama: {exc}") from exc
+            raise OllamaError(f"Invalid JSON from server: {exc}") from exc
         except OSError as exc:
             raise OllamaError(str(exc)) from exc
 
@@ -86,11 +86,11 @@ class OllamaClient:
             detail = exc.read().decode("utf-8", errors="replace")[:300]
             raise OllamaError(f"HTTP {exc.code}: {detail}") from exc
         except error.URLError as exc:
-            raise OllamaError(f"Cannot reach xollama at {self.base_url} ({exc.reason})") from exc
+            raise OllamaError(f"Cannot reach the server at {self.base_url} ({exc.reason})") from exc
         except TimeoutError as exc:
             raise OllamaError(f"Timed out contacting {self.base_url}") from exc
         except json.JSONDecodeError as exc:
-            raise OllamaError(f"Invalid JSON from xollama: {exc}") from exc
+            raise OllamaError(f"Invalid JSON from server: {exc}") from exc
         except OSError as exc:
             raise OllamaError(str(exc)) from exc
 
@@ -122,7 +122,7 @@ class OllamaClient:
     def loaded_context_length(self, model: str) -> int | None:
         """Context size the resident model was loaded with, or None.
 
-        xollama/Ollama only reloads a model when a load-time option such as
+        Ollama/xollama only reloads a model when a load-time option such as
         ``num_ctx`` differs from the resident one. Knowing the resident context
         lets callers warm the model with the exact options chat will send.
         """
@@ -167,7 +167,7 @@ class OllamaClient:
             detail = exc.read().decode("utf-8", errors="replace")[:300]
             raise OllamaError(f"HTTP {exc.code}: {detail}") from exc
         except error.URLError as exc:
-            raise OllamaError(f"Cannot reach xollama at {self.base_url} ({exc.reason})") from exc
+            raise OllamaError(f"Cannot reach the server at {self.base_url} ({exc.reason})") from exc
         except TimeoutError as exc:
             raise OllamaError(f"Timed out while loading {model}") from exc
         except OSError as exc:
@@ -301,7 +301,7 @@ class OllamaClient:
             body = exc.read().decode("utf-8", errors="replace")[:300]
             raise OllamaError(f"HTTP {exc.code}: {body}") from exc
         except error.URLError as exc:
-            raise OllamaError(f"Cannot reach xollama at {self.base_url} ({exc.reason})") from exc
+            raise OllamaError(f"Cannot reach the server at {self.base_url} ({exc.reason})") from exc
         except TimeoutError as exc:
             raise OllamaError(f"Timed out while waiting for {model}") from exc
         except OSError as exc:

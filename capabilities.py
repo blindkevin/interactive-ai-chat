@@ -1,9 +1,10 @@
-"""Detect which media features each installed xollama model supports.
+"""Detect which media features each installed Ollama/xollama model supports.
 
 The HTTP routes are tried first because they are fast and do not spawn a
-process. ``/api/show`` also supplies the model's voices. If neither route is
-available, the app runs ``xollama show MODEL`` with a hidden Windows console
-and parses its text output. Results are cached for the lifetime of the app.
+process. ``/api/tags`` and ``/api/show`` supply capabilities and, on xollama,
+the model's voices. If neither route is available, the app runs ``xollama
+show MODEL`` (or ``ollama show MODEL``) with a hidden Windows console and
+parses its text output. Results are cached for the lifetime of the app.
 """
 
 from __future__ import annotations
@@ -62,26 +63,29 @@ def _hidden_console_kwargs() -> dict[str, Any]:
     }
 
 
-def _xollama_exe() -> str | None:
-    configured = (os.environ.get("XOLLAMA_EXE") or "").strip().strip('"')
-    if configured and Path(configured).is_file():
-        return configured
-    found = shutil.which("xollama") or shutil.which("xollama.exe")
-    if found:
-        return found
+def _cli_tool() -> tuple[str | None, str]:
+    """Return the local Ollama/xollama CLI executable and its short name."""
+    for env_name in ("XOLLAMA_EXE", "OLLAMA_EXE"):
+        configured = (os.environ.get(env_name) or "").strip().strip('"')
+        if configured and Path(configured).is_file():
+            return configured, Path(configured).stem
+    for name in ("xollama", "xollama.exe", "ollama", "ollama.exe"):
+        found = shutil.which(name)
+        if found:
+            return found, Path(found).stem
     local = os.environ.get("LOCALAPPDATA")
     candidates = [
         Path(local) / "Programs" / "xOllama" / "xollama.exe" if local else None,
-        Path("C:/Users/Pichau/AppData/Local/Programs/xOllama/xollama.exe"),
+        Path(local) / "Programs" / "Ollama" / "ollama.exe" if local else None,
     ]
     for candidate in candidates:
         if candidate and candidate.is_file():
-            return str(candidate)
-    return None
+            return str(candidate), candidate.stem
+    return None, ""
 
 
-def _parse_cli_show(text: str, model: str) -> ModelCapabilities | None:
-    """Parse the indented sections printed by ``xollama show MODEL``."""
+def _parse_cli_show(text: str, model: str, source: str = "cli show") -> ModelCapabilities | None:
+    """Parse the indented sections printed by ``xollama show``/``ollama show``."""
     capabilities: set[str] = set()
     voices: list[str] = []
     section = ""
@@ -107,12 +111,12 @@ def _parse_cli_show(text: str, model: str) -> ModelCapabilities | None:
         vision="vision" in capabilities,
         speech="speech" in capabilities,
         voices=tuple(voices),
-        source="xollama show",
+        source=source,
     )
 
 
 def _cli_show(model: str) -> ModelCapabilities | None:
-    exe = _xollama_exe()
+    exe, label = _cli_tool()
     if not exe:
         return None
     try:
@@ -128,7 +132,7 @@ def _cli_show(model: str) -> ModelCapabilities | None:
         return None
     if result.returncode != 0:
         return None
-    return _parse_cli_show(result.stdout, model)
+    return _parse_cli_show(result.stdout, model, source=f"{label or 'cli'} show")
 
 
 def _same_model(left: str, right: str) -> bool:
@@ -182,7 +186,7 @@ def detect(host: str, port: int | str, model: str, *, force: bool = False) -> Mo
     client = OllamaClient(host, port)
     found: ModelCapabilities | None = None
 
-    # /api/tags is the cheapest source and includes capabilities on xollama.
+    # /api/tags is the cheapest source and includes capabilities on Ollama/xollama.
     try:
         models = client.list_model_infos()
         entry = next(
@@ -202,7 +206,7 @@ def detect(host: str, port: int | str, model: str, *, force: bool = False) -> Mo
     except Exception:  # noqa: BLE001 - fall through to /api/show and the CLI
         pass
 
-    # /api/show adds the exact voice names used by /v1/audio/speech.
+    # /api/show adds the exact voice names reported by xollama.
     if found is None or (found.speech and not found.voices):
         try:
             shown = client.show_model(name)
@@ -227,7 +231,7 @@ def detect(host: str, port: int | str, model: str, *, force: bool = False) -> Mo
         except Exception:  # noqa: BLE001 - the CLI fallback may still work
             pass
 
-    # Last resort: hidden ``xollama show`` process.
+    # Last resort: hidden ``xollama show``/``ollama show`` process.
     if found is None or (found.speech and not found.voices):
         cli = _cli_show(name)
         if cli is not None:
