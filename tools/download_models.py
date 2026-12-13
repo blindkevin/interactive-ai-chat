@@ -12,6 +12,9 @@ oficiais do Hugging Face e monta a pasta esperada pelo aplicativo:
         voices/*.safetensors
         voices/voices.json
 
+O catálogo de vozes do Hugging Face pode listar outros idiomas; o script baixa
+apenas pt, en, es, fr e de, que são os idiomas que o modelo Phonon fala.
+
 Só usa a biblioteca padrão do Python; não precisa de huggingface_hub, token,
 conta ou ffmpeg. Uso:
 
@@ -43,6 +46,10 @@ HF = "https://huggingface.co"
 MODEL_REPO = "ldenoue/phonon-40m-multilingual"
 VOICES_REPO = "gradium/phonon-voices"
 VOICE_FILE_SIZE = 256_136
+# O checkpoint Phonon 40m multilingual foi treinado para estes cinco idiomas.
+# Vozes de outros idiomas existem no catálogo do Hugging Face, mas não são
+# baixadas porque o modelo não as fala.
+VOICE_LANGUAGES = frozenset({"pt", "en", "es", "fr", "de"})
 MODEL_SHA256 = {
     "config.json": "e312ab694d5ec1f79ccea520a2eeec989969ce07e9b4189ae7e9ad8e035ef82e",
     "tokenizer.json": "a5e8c6060bf927ed367314f21355148fdf4acff6fadb94e49c86bc7182449433",
@@ -280,12 +287,17 @@ def download_voices(target: Path, *, force: bool) -> int:
     used: set[str] = set()
     catalog: list[dict] = []
     failures = 0
+    skipped = 0
 
     for row in files:
         remote_path = str(row["path"])
         if not remote_path.lower().endswith(".safetensors"):
             continue
         info = metadata.get(remote_path, {})
+        language = str(info.get("language") or "").strip().lower()
+        if language and language not in VOICE_LANGUAGES:
+            skipped += 1
+            continue
         voice_id = str(
             info.get("voice_id") or Path(remote_path).stem
         ).strip()
@@ -313,12 +325,18 @@ def download_voices(target: Path, *, force: bool) -> int:
                 "file": local_name,
                 "name": display_name,
                 "voice_id": voice_id,
-                "language": str(info.get("language") or ""),
+                "language": language,
                 "locale": str(info.get("locale") or ""),
                 "gender": str(info.get("gender") or ""),
                 "age": str(info.get("age") or ""),
                 "description": str(info.get("description") or ""),
             }
+        )
+
+    if skipped:
+        print(
+            f"  {skipped} voz(es) de outros idiomas ignoradas; o modelo fala "
+            f"{', '.join(sorted(VOICE_LANGUAGES))}."
         )
 
     if failures:

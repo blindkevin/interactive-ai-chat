@@ -2,7 +2,8 @@
 
 Esta pasta guarda o checkpoint do **Phonon 40m multilingual (Q8)** usado pela
 fala offline do Interactive AI Chat. Os pesos **não fazem parte do
-repositório**; o Git ignora tudo aqui, exceto este README.
+repositório**; o Git ignora tudo aqui, exceto este README. O zip da Release
+para Windows inclui uma cópia do modelo e das vozes.
 
 ## Instalação recomendada
 
@@ -22,7 +23,7 @@ models\phonon-40m-multilingual-q8\
     tokenizer.json
     model.q8.gguf                 74.5 MB, Q8
     default-voice.safetensors     voz padrão do modelo
-    voices\*.safetensors          102 vozes do catálogo
+    voices\*.safetensors          102 vozes dos cinco idiomas do modelo
     voices\voices.json            metadados usados pela interface
 ```
 
@@ -38,7 +39,8 @@ Para conferir depois: `python tools\download_models.py --check`.
     `default-voice.safetensors`.
 - Vozes: https://huggingface.co/gradium/phonon-voices
   - Baixe os arquivos de `voices/` e o `voices.jsonl`. O script acima já faz
-    o download e renomeia cada arquivo para o nome da voz exibido no app.
+    o download (apenas dos cinco idiomas do modelo) e renomeia cada arquivo
+    para o nome da voz exibido no app.
 
 O arquivo `model.q8.gguf` deve ter SHA-256:
 
@@ -50,7 +52,9 @@ O arquivo `model.q8.gguf` deve ter SHA-256:
 
 - **Modelo Phonon 40m multilingual** — Gradium, **CC BY-NC 4.0**
   (não comercial). Texto: https://creativecommons.org/licenses/by-nc/4.0/
-  - O projeto não redistribui os pesos; cada usuário baixa o modelo.
+  - O repositório não inclui os pesos. O zip da Release para Windows inclui
+    uma cópia para uso não comercial; quem roda a partir do código baixa com
+    `python tools\download_models.py`.
   - Para uso comercial da fala, troque o modelo ou obtenha autorização.
 - **Catálogo de vozes Phonon** — Gradium, **Apache 2.0**.
   https://huggingface.co/gradium/phonon-voices
@@ -58,9 +62,11 @@ O arquivo `model.q8.gguf` deve ter SHA-256:
 
 ## Vozes
 
-O catálogo tem 102 vozes: 12 em português, 37 em inglês, 25 em espanhol,
-15 em francês e 13 em alemão. Cada arquivo `.safetensors` tem 256.136 bytes.
-O nome do arquivo (sem extensão) é o nome mostrado no app, na aba Settings.
+O catálogo usado pelo app tem 102 vozes: 12 em português, 37 em inglês,
+25 em espanhol, 15 em francês e 13 em alemão. Cada arquivo `.safetensors` tem
+256.136 bytes. O Hugging Face pode listar vozes em outros idiomas; o script
+baixa apenas essas cinco, que são as que o modelo fala. O nome do arquivo (sem
+extensão) é o nome mostrado no app, na aba Settings.
 
 Para adicionar uma voz própria, copie o `.safetensors` para `voices\` e
 reinicie o app. Vozes fora do catálogo aparecem sem o idioma ao lado do nome.

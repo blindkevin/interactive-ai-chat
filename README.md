@@ -21,8 +21,8 @@ offline com o modelo **Phonon 40m multilingual**.
 - Anexos de imagem para modelos com capacidade `vision`.
 - Ajuste opcional de seis parâmetros de amostragem (`top_p`, `top_k`,
   `repeat_penalty`, `repeat_last_n`, `presence_penalty`, `frequency_penalty`).
-- Fala **offline** com 102 vozes em português, inglês, espanhol, francês e
-  alemão, incluindo fala automática das respostas.
+- Fala **offline** com 102 vozes nos cinco idiomas do modelo (português,
+  inglês, espanhol, francês e alemão), incluindo fala automática das respostas.
 - Acessibilidade: nomes, descrições e atalhos de teclado para leitores de tela.
 - Dados em SQLite no próprio computador; fácil de fazer backup ou apagar.
 
@@ -75,7 +75,8 @@ Também é possível iniciar com `start_chatbot.bat`. O script procura a venv em
 ## Modelo de fala (Phonon)
 
 O repositório **não inclui** os pesos do modelo de fala, o `settings.ini` nem
-o banco de conversas. O modelo é baixado separadamente:
+o banco de conversas. O zip da Release para Windows já inclui o modelo; para
+rodar a partir do código, baixe-o separadamente:
 
 - **Opção recomendada — script:**
 
@@ -103,6 +104,8 @@ o banco de conversas. O modelo é baixado separadamente:
   https://huggingface.co/ldenoue/phonon-40m-multilingual
 - **Link oficial das vozes:**
   https://huggingface.co/gradium/phonon-voices
+- O catálogo do Hugging Face pode ter vozes em outros idiomas; o script baixa
+  apenas as dos cinco idiomas do modelo (`pt`, `en`, `es`, `fr`, `de`).
 
 > O repositório oficial do modelo é *gated*: exige login e aceite da licença.
 > Para o download automático funcionar sem conta, o script usa o espelho
@@ -118,7 +121,9 @@ O `model.q8.gguf` tem 74.553.568 bytes e SHA-256:
 ### Licenças do modelo e das vozes
 
 - Modelo Phonon 40m multilingual — Gradium, **CC BY-NC 4.0** (não comercial).
-  O projeto não redistribui os pesos; cada usuário baixa o modelo.
+  O repositório não inclui os pesos; o zip da Release para Windows já vem com
+  eles para uso não comercial. Quem roda a partir do código baixa o modelo com
+  `python tools\download_models.py`.
 - Vozes Phonon — Gradium, **Apache 2.0**.
 - O código deste projeto é **MIT** (veja `LICENSE`).
 - Consulte `models/README.md` e `THIRD_PARTY_NOTICES.md` para atribuição e
@@ -161,7 +166,7 @@ Os rótulos da interface estão em inglês; a tabela explica cada um.
 | **Earlier detail excerpts** | Quantos trechos antigos são recuperados por palavra-chave. |
 | **Rolling summary** | Resume mensagens antigas em segundo plano para economizar contexto. |
 | **Speech language** | `pt`, `en`, `es`, `fr` ou `de`. |
-| **Speech voice** | Uma das 102 vozes offline, agrupadas por idioma. `default (model)` usa a voz do próprio checkpoint. |
+| **Speech voice** | Uma das 102 vozes offline dos cinco idiomas do modelo, agrupadas por idioma. `default (model)` usa a voz do próprio checkpoint. |
 | **Speech rate (%)** | `-100%` mais lento, `+100%` mais rápido, `0%` normal. |
 | **Automatic speech** | Lê cada resposta concluída com a voz, o idioma e a velocidade escolhidos. |
 
@@ -326,6 +331,7 @@ debuglog.py          log de diagnóstico
 models\              modelo de fala (ignorado pelo Git)
 tools\               downloader do modelo e empacotamento do release
 .github\workflows\   build e Release automáticos no GitHub Actions
+.github\release-notes.md  texto usado nas notas da Release
 build_exe.bat        build PyInstaller (local e release)
 start_chatbot.bat    inicialização pela venv
 ```
@@ -334,7 +340,7 @@ start_chatbot.bat    inicialização pela venv
 
 O código está sob a licença **MIT** (`LICENSE`). O modelo de fala e as vozes
 têm licenças próprias, descritas em `THIRD_PARTY_NOTICES.md` e
-`models/README.md`. A licença MIT não se aplica aos pesos baixados.
+`models/README.md`. A licença MIT não se aplica aos pesos do modelo.
 
 ## Para mantenedores
 
@@ -352,31 +358,41 @@ O `.gitignore` já cobre esses itens. Para distribuir o programa, rode
 `_rebuild\release\InteractiveAIChat-win64.zip` a uma Release, sem commitar o
 build.
 
-### Publicar no GitHub (quando for a hora)
+### Publicar uma atualização
 
-Nada é publicado automaticamente. Para criar o remoto e enviar:
+Depois de alterar o código ou os textos:
 
 ```powershell
-# crie um repositório vazio no GitHub chamado interactive-ai-chat (sem README)
-git remote add origin https://github.com/blindkevin/interactive-ai-chat.git
-git branch -M main
-git push -u origin main
+git add -A
+git commit -m "Descrição da mudança"
+git push origin main
 ```
 
-Depois:
+Para gerar uma nova Release, crie e envie uma tag nova:
 
-1. Crie e envie uma tag: `git tag v1.0.0` e `git push origin v1.0.0`.
-2. O workflow `.github/workflows/release.yml` roda sozinho no GitHub Actions:
-   instala as dependências, baixa o modelo, roda `build_exe.bat release` e
-   cria a Release com o asset `InteractiveAIChat-win64.zip`.
-3. Se o token do Actions não tiver permissão de escrita, ajuste em
-   **Settings → Actions → General → Workflow permissions** para
-   **Read and write permissions**.
-4. Para publicar sem criar tag nova, use **Actions → Release → Run workflow**
-   e informe a tag.
+```powershell
+git tag v1.0.1
+git push origin v1.0.1
+```
 
-O asset fica em
-`https://github.com/blindkevin/interactive-ai-chat/releases/tag/v1.0.0`
-(e `.../releases/latest` aponta para a versão mais recente). O zip inclui o
-modelo Phonon, então vale lembrar a licença CC BY-NC 4.0 (uso não comercial)
-nas notas da Release.
+Antes de criar a tag, ajuste `.github/release-notes.md` com o que mudou nesta
+versão; esse é o texto que aparece na Release.
+
+O workflow `.github/workflows/release.yml` roda sozinho no GitHub Actions:
+instala as dependências, baixa o modelo, roda `build_exe.bat release`, cria a
+Release com o texto de `.github/release-notes.md` e anexa
+`InteractiveAIChat-win64.zip`. O `GITHUB_TOKEN` do Actions já é usado
+automaticamente.
+
+Se o token do Actions não tiver permissão de escrita, ajuste em
+**Settings → Actions → General → Workflow permissions** para
+**Read and write permissions**.
+
+Para publicar sem criar tag nova, use **Actions → Release → Run workflow** e
+informe a tag. O workflow só cria a Release se ela ainda não existir; o asset é
+sempre atualizado.
+
+As Releases ficam em
+`https://github.com/blindkevin/interactive-ai-chat/releases`; `.../latest`
+aponta para a versão mais recente. O zip inclui o modelo Phonon (CC BY-NC 4.0,
+uso não comercial) e as vozes (Apache 2.0).
